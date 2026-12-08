@@ -99,12 +99,17 @@ the default bridge doesn't, so containers can only communicate by hardcoded IP a
 
 ![snapshot](Images/img14.png)
 
+
+Explanation:
+
+* Both can reach and communicate with each other.
+because both containers share the custom `Aura-network` network, which runs Docker's embedded DNS.
+
+
 > **Note:** The `ping` utility is not installed by default in many Docker images, such as Nginx and PostgreSQL. To test network connectivity between containers, install it inside the container using the following commands (for Debian-based images):
 
 ```bash
 apt-get update
 apt-get install iputils-ping -y
 ```
-
-
 
