@@ -68,3 +68,23 @@ machine, better for development but tied to that specific host.
 with proper permissions, isolating container data from the rest of your filesystem. 
 ---
 
+## Task 5: Custom Networks
+1. Create a custom bridge network called `my-app-net`
+2. Run two containers on `my-app-net`
+
+![snapshot](Images/img11.png)
+
+3. Can they ping each other by **name** now? **YES**
+
+![snapshot](Images/img12.png)
+
+4. Write in your notes: Why does custom networking allow name-based communication but the default bridge doesn't?
+
+Explaination:
+```text
+Custom networks have an embedded DNS server that resolves container names to IPs whereas,
+the default bridge doesn't, so containers can only communicate by hardcoded IP addresses.
+```
+
+---
+
