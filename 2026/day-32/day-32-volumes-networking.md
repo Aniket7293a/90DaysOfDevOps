@@ -88,3 +88,23 @@ the default bridge doesn't, so containers can only communicate by hardcoded IP a
 
 ---
 
+## Task 6: Put It Together
+1. Create a custom network
+2. Run a database container (MySQL/Postgres) on that network with a volume for data
+
+![snapshot](Images/img13.png)
+
+4. Run an app container (use any image) on the same network
+5. Verify the app container can reach the database by container name
+
+![snapshot](Images/img14.png)
+
+> **Note:** The `ping` utility is not installed by default in many Docker images, such as Nginx and PostgreSQL. To test network connectivity between containers, install it inside the container using the following commands (for Debian-based images):
+
+```bash
+apt-get update
+apt-get install iputils-ping -y
+```
+
+
+
