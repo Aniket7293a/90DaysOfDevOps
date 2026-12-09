@@ -1,0 +1,6 @@
+ services:
+     nginx:
+      container_name: web_server
+      image: nginx
+      ports:
+        - "8080:80"
