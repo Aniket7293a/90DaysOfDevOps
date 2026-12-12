@@ -1,43 +1,129 @@
 # Day 34 – Docker Compose: Real-World Multi-Container Apps
 
+Today I practiced managing a multi-container application using Docker Compose, with Flask, PostgreSQL, and Redis.
+
+---
+
 ### Task 1: Build Your Own App Stack
+
 Create a `docker-compose.yml` for a 3-service stack:
-- A **web app** (use Python Flask, Node.js, or any language you know)
-- A **database** (Postgres or MySQL)
-- A **cache** (Redis)
 
-Write a simple Dockerfile for the web app. The app doesn't need to be complex — even a "Hello World" that connects to the database is enough.
+- **Web app (Flask):** Handles application requests.
+- **Database (PostgreSQL):** Stores persistent application data.
+- **Cache (Redis):** Stores data in memory for fast access.
 
-[View my Dockerfile](app-stack/docker-compose.yml)
+Create a simple Dockerfile for the web application. Docker Compose can build the application image and manage all three services together.
+
+[View my Docker Compose file](app-stack/docker-compose.yml)
 
 ![snapshot](Images/img1.png)
 
 ![snapshot](Images/img2.png)
 
----
-### Task 2: depends_on & Healthchecks
-1. Add `depends_on` to your compose file so the app starts **after** the database
-2. Add a **healthcheck** on the database service
-3. Use `depends_on` with `condition: service_healthy` so the app waits for the database to be truly ready, not just started
+#### Example: Application configuration
 
-**Test:** Bring everything down and up — does the app wait for the DB?
+```yaml
+services:
+  postgres:
+    container_name: "postgres-db"
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: "admin"
+      POSTGRES_PASSWORD: "admin"
+      POSTGRES_DB: "admin"
+  redis:
+    container_name: "redis-cache"
+    image: redis:7-alpine
+    expose:
+      - "6379"
+  web:
+    container_name: "flask-app"
+    build: ./web
+    environment:
+      DB_HOST: "postgres"
+      DB_PORT: 5432
+      DB_USER: "admin"
+      DB_PASSWORD: "admin"
+      DB_NAME: "admin"
+      REDIS_HOST: "redis"
+      REDIS_PORT: 6379
+    ports:
+      - "5000:5000"
+```
+
+This is a simplified excerpt of my Compose file. The remaining settings are explained in the following tasks.
+
+- `DB_HOST: postgres` and `REDIS_HOST: redis` use service names instead of IP addresses.
+- `5000:5000` maps host port 5000 to Flask's container port 5000.
+- `expose: 6379` documents Redis's internal port without publishing it to the host. Services on the same network can access it even without `expose`.
+- The `admin` credentials are for local practice only; use secure secrets for production.
+
+#### Explanation
+
+Instead of running each container separately, we can start the entire stack using:
+
+```bash
+docker compose up -d
+```
+
+The `-d` flag runs the containers in the background. Services on the same Compose network can communicate using their service names.
+
+---
+
+### Task 2: `depends_on` & Healthchecks
+
+1. Add `depends_on` so the web application starts after the database.
+2. Add a healthcheck to the database service.
+3. Use `condition: service_healthy` to wait until the database is ready.
+
+**Test:** Bring everything down and up — does the app wait for the database?
 
 ![snapshot](Images/img3.png)
 
-Explanation:
-```text
-Yes. After docker compose down and up, db started first and web only started after db passed
-its healthcheck ((healthy) in docker compose ps).
--> depends_on alone only waits for the container to start.
--> With condition: service_healthy, it waits until Postgres actually accepts connections.
+#### Explanation
+
+Yes. In my test, the database started first, and the web application started after PostgreSQL passed its healthcheck.
+
+- `depends_on` controls the startup order, but by itself does not guarantee that the database is ready.
+- A healthcheck checks whether a service is working as expected.
+- `condition: service_healthy` makes Compose wait until the dependency passes its healthcheck.
+
+Example healthcheck for PostgreSQL:
+
+```yaml
+healthcheck:
+  test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 10s
 ```
----
+
+`pg_isready` checks whether PostgreSQL is accepting connections. The double dollar sign (`$$`) allows the variables to be expanded inside the container rather than by Compose.
+
+- `interval: 10s`: checks health every 10 seconds during normal operation.
+- `timeout: 5s`: allows each check up to 5 seconds.
+- `retries: 5`: marks the container unhealthy after five consecutive counted failures.
+- `start_period: 10s`: gives PostgreSQL time to initialize before failures normally count.
+
+Example dependency configuration for the web service:
+
+```yaml
+depends_on:
+  postgres:
+    condition: service_healthy
+```
+
+This helps prevent the web application from attempting to connect before PostgreSQL is ready. My configuration waits for PostgreSQL, but does not explicitly wait for Redis readiness.
 
 ---
 
 ### Task 3: Restart Policies
-1. Add `restart: always` to your database service
-2. Manually kill the database container — does it come back?
+
+Restart policies tell Docker what to do when a container exits.
+
+1. Add `restart: always` to the database service.
+2. Manually kill the database container and observe whether it restarts.
 
 ```bash
 docker kill stackpulse-app-db-1
@@ -45,61 +131,162 @@ docker kill stackpulse-app-db-1
 
 ![snapshot](Images/img4.png)
 
-* With `restart: always:`
+#### With `restart: always`
 
-```text
--> I ran `docker kill` on the db container with restart: always.
+**Observed result:** The database container remained exited, with `RestartCount=0`.
 
--> It did not restart (RestartCount=0, container stayed exited).
-
--> Docker's documentation says that when a container is manually stopped, its restart policy
-   is ignored until the daemon restarts or the container is started manually.
-
--> A container killed by Docker's own CLI is treated this way, so the policy only triggers on unexpected exits such
-   as a crash.
-```
+The `always` policy normally restarts a container regardless of its exit code. However, Docker can suppress automatic restarts when a container is deliberately stopped through the CLI. A manually stopped container using this policy can start again when the Docker daemon restarts or when it is started manually.
 
 3. Try `restart: on-failure` — how is it different?
 
-* With restart: on-failure:
-
-* It did not restart after docker kill
+**Observed result:** The container did not restart after `docker kill` in my test.
 
 ![snapshot](Images/img5.png)
 
-
 ![snapshot](Images/img6.png)
 
-Explantion:
+#### Explanation
+
+My final PostgreSQL service uses:
+
+```yaml
+restart: on-failure
 ```
-Why?
 
--> Docker treats a kill through its own CLI as a manual stop. 
+The `on-failure` policy normally restarts a container when its main process exits with a non-zero exit code. It does not restart a container after a successful exit (code 0).
 
--> on-failure, only restarts on a crash (non-zero exit) that the container causes itself.
+A deliberate CLI kill is not necessarily equivalent to an unexpected application crash for restart-policy testing. Docker can suppress restarts following manual intervention. The exact cause of the observed result was not independently verified.
+
+4. When would I use each restart policy?
+
+| Restart policy | When to use it |
+| --- | --- |
+| `always` | Long-running services such as databases, web servers, and workers that should normally remain available. |
+| `on-failure` | Applications or jobs that should be retried only after an unsuccessful exit. |
+
+Example with a retry limit:
+
+```yaml
+restart: "on-failure:5"
 ```
-4. Write in your notes: When would you use each restart policy?
 
-```text
-I woould use:
-`restart: always` - for long-running services that must stay up, such as databases, web servers, or workers that should run forever. 
-It restarts the container whatever the exit code (including a clean exit with code 0) and after a Docker daemon restart,
-but not after a manual stop such as docker kill or docker stop.
+This allows up to five restart attempts after failures. Unlike `always`, `on-failure` does not restart containers simply because the Docker daemon restarts.
 
-`restart: on-failure` - for jobs or services that should be retried only when they exit with an error (non-zero exit code). 
-It avoids restarting after a normal exit with code 0, and can be capped (for example on-failure:5) to prevent endless crash loops.
-```
 ---
 
-
 ### Task 4: Custom Dockerfiles in Compose
-1. Instead of using a pre-built image for your app, use `build:` in your compose file to build from a Dockerfile
-2. Make a code change in your app
-3. Rebuild and restart with one command
+
+1. Instead of using a pre-built image, use `build:` in the Compose file to build the application from a Dockerfile.
+2. Make a code change in the application.
+3. Rebuild and restart with one command.
 
 ![snapshot](Images/img7.png)
 ![snapshot](Images/img8.png)
 
+#### Explanation
+
+The `image:` instruction tells Compose to use an existing image, while `build:` tells Compose to build an image from source.
+
+Example:
+
+```yaml
+build: ./web
+```
+
+Docker Compose uses the `web` directory as the build context and looks for a Dockerfile there by default.
+
+After making changes to the application, run:
+
+```bash
+docker compose up -d --build
+```
+
+- `up` creates and starts the services.
+- `-d` runs the services in the background.
+- `--build` builds the application image before starting the services. Docker can reuse cached build layers.
+
+Compose recreates containers when necessary to use the updated image.
+
 ---
 
+### Task 5: Named Networks & Volumes
 
+1. Define explicit networks instead of relying on the default network.
+2. Define named volumes for database data.
+3. Add labels to services for better organization.
+
+![snapshot](Images/img9.png)
+
+![snapshot](Images/img10.png)
+
+![snapshot](Images/img11.png)
+
+#### Named Networks
+
+Each of my three services joins the same network:
+
+```yaml
+networks:
+  - Aura-network
+```
+
+At the top level of the Compose file, I define the network:
+
+```yaml
+networks:
+  Aura-network:
+    driver: bridge
+```
+
+The bridge network allows Flask to communicate with PostgreSQL using `postgres:5432` and Redis using `redis:6379`. Compose normally prefixes the actual network name with the project name.
+
+#### Named Volumes
+
+Inside the PostgreSQL service:
+
+```yaml
+volumes:
+  - postgres-data:/var/lib/postgresql/data
+```
+
+At the top level:
+
+```yaml
+volumes:
+  postgres-data:
+    name: docker-compose-Aura-volume
+```
+
+`postgres-data` is the Compose volume key, while `docker-compose-Aura-volume` is the actual Docker volume name. PostgreSQL stores its data in this volume so it can survive container removal and recreation. Avoid `docker compose down -v` if you want to retain the data.
+
+#### Labels
+
+My services currently use these labels:
+
+```yaml
+labels:
+  com.example.stack: docker-demo
+  com.example.service: database
+```
+
+Labels are metadata used to identify and filter containers. For example:
+
+```bash
+docker ps --filter label=com.example.stack=docker-demo
+```
+
+All three services currently have the `database` service label. For better organization, I could use `database` for PostgreSQL, `cache` for Redis, and `web` for Flask.
+
+---
+
+### Key Takeaways
+
+- Docker Compose simplifies managing multi-container applications.
+- Healthchecks help verify service readiness.
+- `depends_on` with `service_healthy` helps manage startup dependencies.
+- Restart policies control automatic container restarts.
+- Custom Dockerfiles allow us to build and update our own application images.
+
+- Explicit networks enable service-name communication.
+- Named volumes preserve database data.
+- Labels help identify and organize containers.
