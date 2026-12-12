@@ -2,19 +2,41 @@ services:
   postgres:
     container_name: "postgres-db"
     image: postgres:16-alpine
+    restart: on-failure
     volumes:
       - postgres-data:/var/lib/postgresql/data
+
 
     environment:
       POSTGRES_USER: "admin"
       POSTGRES_PASSWORD: "admin"
       POSTGRES_DB : "admin"
 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - Aura-network
+
+    labels:
+      com.example.stack: docker-demo
+      com.example.service: database
+
   redis:
     container_name: "redis-cache"
     image: redis:7-alpine
     expose:
       - "6379"
+    networks:
+      - Aura-network
+
+    labels:
+      com.example.stack: docker-demo
+      com.example.service: database
 
   web:
     container_name: "flask-app"
@@ -28,14 +50,25 @@ services:
       REDIS_HOST: "redis"
       REDIS_PORT: 6379
 
+    networks:
+      - Aura-network
 
     ports:
       - "5000:5000"
 
     depends_on:
-      - postgres
-      - redis
+       postgres:
+          condition: "service_healthy"
 
+    labels:
+      com.example.stack: docker-demo
+      com.example.service: database
+
+
+networks:
+ Aura-network:
+       driver: bridge
 
 volumes:
   postgres-data:
+    name: docker-compose-Aura-volume
