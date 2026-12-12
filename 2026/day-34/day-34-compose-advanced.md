@@ -15,3 +15,20 @@ Write a simple Dockerfile for the web app. The app doesn't need to be complex â€
 ![snapshot](Images/img2.png)
 
 ---
+### Task 2: depends_on & Healthchecks
+1. Add `depends_on` to your compose file so the app starts **after** the database
+2. Add a **healthcheck** on the database service
+3. Use `depends_on` with `condition: service_healthy` so the app waits for the database to be truly ready, not just started
+
+**Test:** Bring everything down and up â€” does the app wait for the DB?
+
+![snapshot](Images/img3.png)
+
+Explanation:
+```text
+Yes. After docker compose down and up, db started first and web only started after db passed
+its healthcheck ((healthy) in docker compose ps).
+-> depends_on alone only waits for the container to start.
+-> With condition: service_healthy, it waits until Postgres actually accepts connections.
+```
+---
