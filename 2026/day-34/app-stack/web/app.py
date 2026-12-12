@@ -7,7 +7,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "Hello World! Welcome to my Docker App Stack."
+    return "Hello DevOps! Application Version 2"
 
 @app.route("/db")
 def database():
