@@ -279,14 +279,48 @@ All three services currently have the `database` service label. For better organ
 
 ---
 
+### Task 6: Scaling (Bonus)
+
+1. Scale the web application to 3 replicas.
+2. Observe what happens and understand why scaling fails.
+
+```bash
+docker compose up -d --scale web=3
+```
+
+![snapshot](Images/img12.png)
+
+#### Why does scaling fail?
+
+- **Fixed container name:** `container_name: "flask-app"` prevents multiple containers from using the same name.
+- **Fixed port mapping:** `"5000:5000"` causes a conflict because multiple containers cannot use the same host port.
+
+#### Solution
+
+Remove `container_name` and change the port mapping to:
+
+```yaml
+ports:
+  - "5000"
+```
+
+Docker will automatically assign a different host port to each replica.
+
+**Note:** In real-world applications, load balancers like Nginx or Traefik are used to distribute traffic across multiple replicas.
+
+---
+
 ### Key Takeaways
 
-- Docker Compose simplifies managing multi-container applications.
-- Healthchecks help verify service readiness.
-- `depends_on` with `service_healthy` helps manage startup dependencies.
-- Restart policies control automatic container restarts.
-- Custom Dockerfiles allow us to build and update our own application images.
-
-- Explicit networks enable service-name communication.
-- Named volumes preserve database data.
-- Labels help identify and organize containers.
+- **Docker Compose** simplifies managing multi-container applications using a single YAML file.
+- **`depends_on`** controls the startup order of services.
+- **Healthchecks** verify whether a service is ready to accept connections.
+- **`condition: service_healthy`** ensures the application waits until the database is healthy.
+- **Restart policies** control how containers restart after stopping or failing.
+- **`build:`** allows Docker Compose to build custom images using Dockerfiles.
+- **Named networks** enable communication between containers using service names.
+- **Named volumes** ensure data persistence even after containers are removed.
+- **Labels** help organize, identify, and filter Docker resources.
+- **Scaling** allows multiple replicas of a service to handle increased workloads.
+- **Fixed container names and host ports** prevent simple service scaling.
+- **Load balancers** distribute incoming traffic across multiple application replicas.
