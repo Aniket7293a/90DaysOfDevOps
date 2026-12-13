@@ -58,7 +58,7 @@ and tools that are not required during runtime.
 docker images single-node-img && docker images multi-node-img
 ```
 
-![snapshot](Images/img2.webp)
+![snapshot](Images/img2.png)
 
 ### Image Size Comparison
 
@@ -107,7 +107,7 @@ docker tag single-node-img:latest ani7293a/single-node-img:latest
 docker push ani7293a/single-node-img:latest
 ```
 
-![snapshot](Images/img3.webp)
+![snapshot](Images/img3.png)
 
 ### Step 4: Remove the Local Image
 
@@ -132,7 +132,7 @@ Verify the downloaded image:
 docker images
 ```
 
-![snapshot](Images/img4.webp)
+![snapshot](Images/img4.png)
 
 ### Observation
 
@@ -156,7 +156,7 @@ and verified it by removing the local image and pulling it again.
 A simple Node.js and Express web application built for practicing
 Docker single-node Dockerfiles.
 
-![snapshot](Images/img5.webp)
+![snapshot](Images/img5.png)
 
 ### Available Image Tags
 
@@ -170,7 +170,7 @@ Docker single-node Dockerfiles.
 docker push ani7293a/single-node-img:v2
 ```
 
-![snapshot](Images/img6.webp)
+![snapshot](Images/img6.png)
 
 ### Pull a Specific Tag
 
@@ -207,7 +207,7 @@ It represents whichever image has been assigned that tag.
 Explored Docker image optimization and security best practices
 to build smaller and more secure container images.
 
-![snapshot](Images/img7.webp)
+![snapshot](Images/img7.png)
 
 ### 1. Use a Minimal Base Image
 
@@ -265,7 +265,7 @@ Using version-specific tags helps improve deployment consistency.
 docker build -t single-node-app:v4 .
 ```
 
-![snapshot](Images/img8.webp)
+![snapshot](Images/img8.png)
 
 ### Run and Verify the Updated Image
 
@@ -278,7 +278,7 @@ docker ps
 docker images
 ```
 
-![snapshot](Images/img9.webp)
+![snapshot](Images/img9.png)
 
 ### Observation
 
@@ -300,7 +300,7 @@ Compared the images before and after optimization.
 docker images | grep node_app
 ```
 
-![snapshot](Images/img10.webp)
+![snapshot](Images/img10.png)
 
 | Metric | Before Optimization | After Optimization |
 |--------|---------------------|--------------------|
