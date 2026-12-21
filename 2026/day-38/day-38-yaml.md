@@ -125,6 +125,21 @@ yamllint person.yaml servers.yaml
 This can help find syntax errors and formatting warnings, such as incorrect indentation.
 
 ---
+Validation:
+
+[Person.yml](YAML_files/person.yaml)
+
+![snapshot](Images/img1.png)
+
+[Server.yml](YAML_files/server.yaml)
+
+![snapshot](Images/img2.png)
+
+Breaking the Indentation:
+
+![snapshot](Images/img3.png)
+
+---
 
 ## Task 6: Spot the Difference
 
