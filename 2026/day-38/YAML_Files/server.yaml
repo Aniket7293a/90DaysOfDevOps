@@ -1,0 +1,26 @@
+# Task 3 = nested Objects
+server:
+  name: web
+  ip: 127.168.0.10
+  port: 4173
+
+database:   
+  host: postgreSql
+  name: app_db
+  credentails: 
+      user: root
+      password: admin123
+
+# literal block scalar ( | ) output on seprate line.
+startup_script: |
+  echo "starting script"
+  cd /app
+  ./run.sh
+
+# folded block scalar ( > ) seprated by spaces.
+message: >
+    hello
+    welcome to Devops 
+    Learning YAML 
+
+#output-  hello welcome to Devops learning YAML
