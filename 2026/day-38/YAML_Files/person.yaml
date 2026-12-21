@@ -1,0 +1,17 @@
+# Task 1 = Key-value pairs 
+name: Aniket
+role: Devops_engineer 
+experience_years: 0
+learning: true
+
+# Task 2 = Two ways to write in a list 
+# Block style 
+tools:                   
+    - linux
+    - Networking
+    - git & github
+    - docker 
+    - github actions
+
+# Flow style
+hobbies: [watch movies, GYM, coding]
