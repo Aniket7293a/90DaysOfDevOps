@@ -81,6 +81,7 @@ When a workflow step fails:
 - The failed step is highlighted and expands in the Actions tab.
 - The logs show the error message and exit code (e.g. command not found, exit code 127).
 - Any non-zero exit code fails a step.
+- Received an email from GitHub notifying me that the workflow run had failed.
 ```
 
 ### Fixed Workflow:
