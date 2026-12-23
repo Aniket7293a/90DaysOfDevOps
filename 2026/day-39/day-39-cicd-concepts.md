@@ -97,7 +97,7 @@ flowchart TD
     F --> G[Verify application]
 ```
 
- Add your own pipeline diagram using ![CI/CD Pipeline](Images/img.png) 
+ ![CI/CD Pipeline](Images/img.png) 
 
 ### Workflow Explanation
 
