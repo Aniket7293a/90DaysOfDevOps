@@ -32,7 +32,7 @@ Created a new workflow using environment variables at three levels:
 2. **Job level** — `ENVIRONMENT: staging`
 3. **Step level** — `VERSION: 1.0.0`
 
-[Env-workflow](https://github.com/Aniket7293a/github-actions-practice/blob/main/.github/workflows/env-variable.yml)
+[Env-workflow](https://github.com/Aniket7293a/github-actions-practice/blob/main/.github/workflows/env-varible.yml)
 
 ![snapshot](Images/img3.png)
 
